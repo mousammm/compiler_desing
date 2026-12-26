@@ -1,0 +1,43 @@
+\1. Lexing (Scanning)
+    input: char
+    output: tokens => lexeme + info about the lexeme
+
+\2. Parsing
+    input: flat array of tokens
+    output: Abstract Syntax Tree
+
+\3. Semantic Analysis:
+    input: valid AST
+    output: validated AST + symbol table (variable scope)
+
+\4. 
+    \A. Tree Walk Intrepreter (executes the AST directly) eg. jlox
+    \B. AST => lower level instruction.
+
+\5. Intermediate Representation (IR)
+    input: validated AST
+    output: IR (such as three address code or SSA)
+    WHY: trees with pointer are slow and hard to optimize i.e
+            why compiler flatten the AST into a 
+            simple linear list of assembly instruction 
+            using unlimited temporary variables
+
+\6. Optimization
+    input: IR
+    output: smaller IR (examples: constant folding)
+
+\7. Code Generation
+    input: optimized IR
+    output:
+        Machine Code: raw binary instruction for a real CPU i.e x86_64, ARM, RISCV [examples: c]
+        ByteCode: Compact binary instruction for a software virtual machine [examples: clox, java, lua, python]
+        Another Lang(Transpiler): source code for another language
+
+\. source code
+\. preprocessor
+\. lexer : hand written/lex/flex
+\. parser : hand written/yacc/bison/antlr
+\. semantic analysis : scope resolution and type checking
+\. Intermediate Representation : LLVM QBE => optimize IR and emits assembly
+\. assembler : assembly text => .o object files
+\. linker : combinex .o file + libraries => final executable

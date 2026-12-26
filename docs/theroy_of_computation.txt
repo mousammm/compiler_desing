@@ -1,0 +1,72 @@
+# TOC (Mathematical blueprint, how each stage works and its limits)
+
+///
+\1. Tokens : Mathematically Regular Language.
+
+///
+<?> game of life : 
+\2. Automata : Abstract Mathematical machine that reads inputs symbol-by-symbol and changes state.
+
+///
+\2.1 Finite Automata : state machine with fixed memeory. eg LEXERS
+    \A. NFA (Non Deterministic Finite Automata) : a state machine that can be in multiple state in once. flex convert it to NFA.
+    \B. DFA (Deterministic Finite Automata) : a state machine where every current state and input char leads to at most one exact next state. DFA runs in 0(n).
+    \C. *Types of Lexers => 
+        batch lexing : scans the whole file upfront into a dynamic array
+        Streaming/On-demand lexing : lexer has no arrays, instead the parser call next_token(), saves memory.
+
+///
+\2.2 Pushdowm Automata : state machine with infinite stack.  eg PARSERS
+    \A. BNF (Bakus Naur Form) : notation to write language rules (expr ::= expr "+" term).
+    \B. EBNF (Extendede BNF) : adds regex like shortcuts so rules are shorter.
+    \C. CFG (Context Free Grammer) : Mathematical model behind BNF, almost all programming lang is defined as CFG.
+    \D. Parse Tree (Concrete Syntax Tree) : A tree containing every grammer rule and puncutation mark ('{', ';').
+    \E. AST (Abstract Syntax Tree) : a cleaned up tree keeping only what matters for running the code (no extra parentheses and semicolons).
+    \F. Ambiguity : A property of CFG where at least one valid strings can produce two or more different parse tree (AST).
+    \G. *Types of Pasers =>
+        Top Down Parsing (Root->leaves)
+            Recursive Descent(Hand Written) : Every BNF rule is a function eg : parse_if(), parse_for()
+            Pratt Parsing (Top-Down Operator Precedence) : trick used in Recursive Descent parser to parse math
+            LL(k) Parser : Automated top down parser (left to right scan) used by ANTLR generates LL parse from a grammer file.
+            PEG/Packrat Parsing : used in CPython use memoization (caching) for 0(n) time.
+
+        Bootom Up Parsing (leaves->Root)
+            LR(k)/LALA(k) : (Left to right scan) used by Yacc and Bison.
+            GLR(Generalize LR) : Splits into parallel parse paths whenever a grammar has ambiguity, then merges them later. used in c++
+
+        Shutting Yard: Dijkstra’s stack-based algorithm converts maths
+                        infix (1 + 2 * 3) => (1 2 3 * +) postfix(reverse polish notation)
+
+///
+\3. Pumping Lemma (mathematical proof for automaton limitations) for =>
+    Regular Language : because a DFA has a finite states and no stack, Pumping lemma proves a lexer can never count unbounded nesting like (()) {{}}
+    Context Free Grammer : cant check if a variable is declared before being used i.e why we need a separate resolver/symbol table pass after parsing ie. semantic analysis
+
+///
+\4. Executations => Turing Machines and Lambda Calculus
+    Universal mathematical models of computation 
+    Church Turing Thesis: anything computed in one can be computed in other.
+
+    Turing Machines => Alan Turing model of a machine reading/writing on an infinite memory tape. ie c, python
+    Lambda Calculus => Alonzo Church model based on function and subsitution, no mutable state or varibales. ie lisp, haskel
+
+    Haulting and Rice problem => Theorems proven using Turing Machines can never guarante whether the code will loop forever at compiler time.
+
+///
+\5. Backend Theory (Graph Theory & Compiler Optimization)
+    \A. IR (Intermediate Representation) : A language-neutral, hardware-neutral format between the AST and assembly.
+        Three-Address Code (TAC) : Flattens nested AST trees into simple lines with at most 3 operands (eg: t1 = b * c; t2 = a + t1).
+        SSA (Static Single Assignment) : Every variable is assigned ONLY ONCE (x1 = 5; x2 = x1 + 1). Used by LLVM, QBE, GCC. Makes optimizations trivial because you always know where a value came from.
+
+    \B. CFG (Control Flow Graph) : A directed graph of the program's execution paths (not to be confused with Context-Free Grammar!).
+        Basic Block : A straight-line sequence of instructions with NO branches in (except at the start) and NO branches out (except at the end).
+        Edges       : Jumps/branches (`if`, `else`, `while`) connecting Basic Blocks together.
+
+    \C. Data-Flow Analysis : Walking the Control Flow Graph forward or backward to prove facts about variables at compile time.
+        Liveness Analysis      : Figures out if a variable's value will be read again in the future (if not, its CPU register can be reused).
+        Dead Code Elimination  : Deletes Basic Blocks or instructions whose results are never used or never reached.
+        Constant Folding       : Evaluates constant math at compile time (2 * 3 -> 6) instead of at runtime.
+
+    \D. Register Allocation (Graph Coloring) : Mapping thousands of IR variables onto a tiny fixed number of physical CPU registers (eg: 16 in x86_64).
+        Interference Graph : Each variable is a node; an edge connects two variables if they are "live" at the exact same time.
+        Graph Coloring     : Classic NP-Complete math problem—assign K colors (registers) so no two connected nodes share a color. If there aren't enough registers, extra variables "spill" onto RAM (the stack).
